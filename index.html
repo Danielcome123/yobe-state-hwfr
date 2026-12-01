@@ -4,93 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yobe State Health Workforce Registry (HWFR)</title>
-  <script src="https://jsdelivr.net"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #065f46;
-      --primary-light: #ecfdf5;
-      --accent: #0d9488;
-      --warn: #d97706;
-      --danger: #dc2626;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
-    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 40; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-box { width: 34px; height: 34px; background: var(--primary); color: #fff; font-weight: 800; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .brand-title { font-weight: 700; font-size: 15px; color: var(--text); }
-    .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); text-transform: uppercase; }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn { background: transparent; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .nav-btn:hover { background: #f1f5f9; color: var(--text); }
-    .nav-btn.active { background: var(--primary-light); color: var(--primary); }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
-    .badge-scope { background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
-    .btn { padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
-    .btn:hover { background: #f8fafc; }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: #047857; }
-    .btn-danger { color: var(--danger); border-color: #fecaca; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
-    .hero { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
-    .hero h1 { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-    .hero p { color: var(--muted); font-size: 13px; margin-top: 2px; }
-    .sync-box { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; }
-    .filters { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
-    select, input { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 12px; background: #fff; color: var(--text); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 2px; color: var(--text); }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
-    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 20px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .card-title { font-size: 14px; font-weight: 700; }
-    .chart-wrap { position: relative; height: 280px; }
-    .gender-bar { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: flex; margin: 8px 0; }
-    .gender-fem { background: #0d9488; height: 100%; }
-    .gender-male { background: #3b82f6; height: 100%; }
-    .gender-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--muted); }
-    .quick-nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .quick-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color 0.15s; }
-    .quick-card:hover { border-color: var(--primary); }
-    .quick-title { font-weight: 700; font-size: 13px; color: var(--text); }
-    .quick-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .retire-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
-    .retire-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
-    .retire-num { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { text-align: left; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    tr:hover td { background: #f8fafc; }
-    .hidden { display: none !important; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal { background: var(--card); border-radius: 12px; width: 100%; max-width: 520px; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .footer { text-align: center; padding: 24px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); margin-top: 32px; }
+    :root { --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --primary:#065f46; --primary-light:#ecfdf5; --accent:#0d9488; --warn:#d97706; --danger:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; }
+    body { background:var(--bg); color:var(--text); font-size:13px; line-height:1.5; }
+    .topbar { background:var(--card); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:40; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo-box { width:34px; height:34px; background:var(--primary); color:#fff; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+    .brand-title { font-weight:700; font-size:15px; color:var(--text); }
+    .brand-sub { font-size:10px; font-weight:700; letter-spacing:0.06em; color:var(--primary); text-transform:uppercase; }
+    .nav-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .nav-btn { background:transparent; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; }
+    .nav-btn:hover { background:#f1f5f9; color:var(--text); }
+    .nav-btn.active { background:var(--primary-light); color:var(--primary); }
+    .top-actions { display:flex; align-items:center; gap:8px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; background:#f1f5f9; color:#334155; }
+    .badge-scope { background:#fef3c7; color:#92400e; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; }
+    .btn { padding:7px 13px; border-radius:7px; border:1px solid var(--border); background:var(--card); font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:var(--text); }
+    .btn:hover { background:#f8fafc; }
+    .btn-primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .btn-primary:hover { background:#047857; }
+    .btn-danger { color:var(--danger); border-color:#fecaca; }
+    .container { max-width:1400px; margin:0 auto; padding:20px 24px; }
+    .hero { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:18px; }
+    .hero h1 { font-size:22px; font-weight:800; display:flex; align-items:center; gap:10px; }
+    .hero p { color:var(--muted); font-size:13px; margin-top:2px; }
+    .sync-box { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:10px; }
+    .filters { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:20px; }
+    select, input { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:12px; background:#fff; color:var(--text); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .kpi-label { font-size:11px; font-weight:600; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+    .kpi-val { font-size:26px; font-weight:800; margin:6px 0 2px; color:var(--text); }
+    .kpi-sub { font-size:11px; color:var(--muted); }
+    .grid-2 { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:20px; }
+    @media (max-width:900px) { .grid-2 { grid-template-columns:1fr; } }
+    .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .card-title { font-size:14px; font-weight:700; }
+    .chart-wrap { position:relative; height:280px; }
+    .gender-bar { height:10px; border-radius:999px; background:#e2e8f0; overflow:hidden; display:flex; margin:8px 0; }
+    .gender-fem { background:#0d9488; height:100%; }
+    .gender-male { background:#3b82f6; height:100%; }
+    .gender-labels { display:flex; justify-content:space-between; font-size:11px; font-weight:600; color:var(--muted); }
+    .quick-nav-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-bottom:20px; }
+    .quick-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; cursor:pointer; transition:border-color 0.15s; }
+    .quick-card:hover { border-color:var(--primary); }
+    .quick-title { font-weight:700; font-size:13px; color:var(--text); }
+    .quick-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+    .retire-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+    .retire-box { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center; }
+    .retire-num { font-size:20px; font-weight:800; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th { text-align:left; padding:10px 12px; background:#f8fafc; border-bottom:1px solid var(--border); font-weight:700; color:var(--muted); font-size:11px; text-transform:uppercase; }
+    td { padding:10px 12px; border-bottom:1px solid var(--border); }
+    tr:hover td { background:#f8fafc; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+    .modal { background:var(--card); border-radius:12px; width:100%; max-width:520px; padding:20px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); max-height:90vh; overflow-y:auto; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-group { margin-bottom:10px; }
+    .form-group label { display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+    .footer { text-align:center; padding:24px; color:var(--muted); font-size:11px; border-top:1px solid var(--border); margin-top:32px; }
   </style>
 </head>
 <body>
-
   <header class="topbar">
-    <div class="brand">
-      <div class="logo-box">Y</div>
-      <div>
-        <div class="brand-title">Yobe HWFR</div>
-        <div class="brand-sub">Health Workforce Registry</div>
-      </div>
-    </div>
-
+    <div class="brand"><div class="logo-box">Y</div><div><div class="brand-title">Yobe HWFR</div><div class="brand-sub">Health Workforce Registry</div></div></div>
     <nav class="nav-tabs">
       <button id="nav-overview" class="nav-btn active" onclick="switchTab('overview')">Overview</button>
       <button id="nav-demographics" class="nav-btn" onclick="switchTab('demographics')">Retirement</button>
@@ -100,553 +81,268 @@
       <button id="nav-qualifications" class="nav-btn" onclick="switchTab('qualifications')">Licensing</button>
       <button id="nav-quality" class="nav-btn" onclick="switchTab('quality')">Data Quality</button>
     </nav>
-
     <div class="top-actions">
       <span id="authBadge" class="badge">Read-Only</span>
       <button class="btn btn-primary" onclick="handleEditorAccess()">+ Edit Registry</button>
       <button id="btnLogout" class="btn btn-danger hidden" onclick="logoutToken()">Lock</button>
     </div>
   </header>
-
   <main class="container">
     <div class="hero">
-      <div>
-        <h1>Yobe State Health Workforce Registry <span id="scopeBadge" class="badge-scope">YOBE STATE SMOH</span></h1>
-        <p>Live workforce distribution, skilled birth attendance, retirement risk &amp; editable registry across 17 LGAs</p>
-      </div>
-      <div class="sync-box">
-        <span id="syncStatus" style="font-weight: 700; font-size: 12px; color: #b45309;">Connecting...</span>
-        <button class="btn" onclick="loadStaffData()">↻ Sync Live</button>
-      </div>
+      <div><h1>Yobe State Health Workforce Registry <span id="scopeBadge" class="badge-scope">YOBE STATE SMOH</span></h1><p>Live workforce distribution, skilled birth attendance, retirement risk &amp; editable registry across 17 LGAs</p></div>
+      <div class="sync-box"><span id="syncStatus" style="font-weight:700;font-size:12px;color:#b45309;">Connecting...</span><button class="btn" onclick="loadStaffData()">↻ Sync Live</button></div>
     </div>
-
     <div class="filters">
       <select id="filterLga" onchange="applyFilters()"><option value="">All 17 LGAs</option></select>
-      <select id="filterTier" onchange="applyFilters()">
-        <option value="">All Tiers &amp; Agencies</option>
-        <option value="Primary Health Care">Primary Health Care</option>
-        <option value="Secondary Hospitals">Secondary Hospitals</option>
-        <option value="Tertiary (YSUTH / FMC)">Tertiary (YSUTH / FMC)</option>
-        <option value="Agencies & Private">Agencies &amp; Institutions</option>
-      </select>
+      <select id="filterTier" onchange="applyFilters()"><option value="">All Tiers &amp; Agencies</option><option value="Primary Health Care">Primary Health Care</option><option value="Secondary Hospitals">Secondary Hospitals</option><option value="Tertiary (YSUTH / FMC)">Tertiary (YSUTH / FMC)</option><option value="Agencies & Private">Agencies &amp; Institutions</option></select>
       <select id="filterCadre" onchange="applyFilters()"><option value="">All 14 Cadres</option></select>
-      <select id="filterGender" onchange="applyFilters()">
-        <option value="">All Genders</option>
-        <option value="Female">Female</option>
-        <option value="Male">Male</option>
-      </select>
-      <select id="filterLicense" onchange="applyFilters()">
-        <option value="">All License Status</option>
-        <option value="Licensed">Licensed</option>
-Use code with caution.
-Pending
-Unlicensed
-
-
-Reset
-Active Workers 👥
-0
-Live Supabase count
-
-
-Facilities 🏥
-0
-Unique health facilities
-
-
-LGAs Covered 📍
-0 / 17
-Statewide reach
-
-
-Skilled Birth Att. 🩺
-0
-0% of workforce
-
-
-Retiring ≤ 5 Yrs ⏳
-0
-0 within 10 yrs
-
-
-Licensed 🎓
-0%
-0% permanent
-
-Workforce by Standardized Cadre (14 Categories)
-
-Top 8
-All 14
-
-
-
-Distribution by Facility Tier
-
-
-
-Female: 0%
-Male: 0%
-
-
-
-
-
-
-
-👥 Retirement Cliff →
-5 & 10-year succession windows
-
-
-📍 17 LGAs Breakdown →
-Workforce by LGA & Senatorial Zone
-
-
-🏥 Facility Deep-Dive →
-Facility-level staffing & SBA share
-
-
-📋 Staff Directory & CSV →
-Search, edit, add, remove & bulk upload
-
-
-🎓 Regulatory Licensing →
-MDCN, NMCN, PCN & CHPRBN status
-
-
-🛡 Data Quality Watchlist →
-Flagged records & compliance audit
-
-Retirement Cliff Analysis
-
-0–2 Years0
-3–5 Years0
-6–10 Years0
->10 Years0
-
-Geographic Distribution Across 17 LGAs
-
-LGA	Zone	Facilities	Staff	SBA	Licensed %
-
-Facility Deep-Dive (Top 100 Facilities)
-
-Facility	LGA	Tier / Agency	Staff	SBA	Licensed %
-
-Showing 0 records
-
-+ Add Personnel
-⬆ Upload CSV
-📄 CSV Template
-⬇ Export CSV
-
-
-
-Staff ID	Full Name	Gender	Cadre	LGA	Facility & Tier	Retire	License	Actions
-
-Regulatory Licensing Status
-
-Licensed0
-Pending Renewal0
-Unlicensed / Support0
-
-Data Quality Watchlist
-
-Staff ID	Name	Cadre	LGA	Issue Flagged
-
-Yobe State Health Workforce Registry (HWFR) • Yobe State Ministry of Health (SMOH) • 17 Local Government Areas
-Focal Person Token Verification
-×
-Enter your Master, LGA, or Agency access token to unlock registry editing and CSV uploads.
-Cancel
-Unlock
-
-
-Add / Edit Health Worker
-×
-
-
-
-Staff ID / PSN *
-Full Name *
-Gender *FemaleMale
-Cadre *
-LGA *
-Tier / Agency *
-Primary Health Care
-Secondary Hospitals
-Tertiary (YSUTH / FMC)
-Agencies & Private
-
-
-Facility Name *
-Appointment *PermanentContract / Ad-hoc
-Years to Retire *
-License Status *LicensedPendingUnlicensed
-
-
-Cancel
-Save Record
-
-
-
-const SUPABASE_URL = 'supabase.co';
-const SUPABASE_KEY = 'sb_publishable_cwX04cSRrEqyAwNbt51MHg_YqmS7Lvm';
-const HEADERS = {
-'apikey': SUPABASE_KEY,
-'Authorization': 'Bearer ' + SUPABASE_KEY,
-'Content-Type': 'application/json'
-};
-const LGAS = ['Bade','Bursari','Damaturu','Fika','Fune','Geidam','Gujba','Gulani','Jakusko','Karasuwa','Machina','Nangere','Nguru','Potiskum','Tarmuwa','Yunusari','Yusufari'];
-const ZONES = {
-Bade:'Yobe North',Jakusko:'Yobe North',Karasuwa:'Yobe North',Machina:'Yobe North',Nguru:'Yobe North',Yusufari:'Yobe North',
-Bursari:'Yobe East',Damaturu:'Yobe East',Geidam:'Yobe East',Gujba:'Yobe East',Gulani:'Yobe East',Tarmuwa:'Yobe East',Yunusari:'Yobe East',
-Fika:'Yobe South',Fune:'Yobe South',Nangere:'Yobe South',Potiskum:'Yobe South'
-};
-const CADRES = [
-'Administration & Support','Community Health Workers','Dental','Doctors & Specialists',
-'Environmental & Public Health','Health Information & Records','Health Promotion & Social',
-'Laboratory & Diagnostics','Nurses & Midwives','Nutrition & Dietetics',
-'Other Allied Health','Pharmacy','Rehabilitation & Allied Therapy','Unknown'
-];
-let allStaff = [], filteredStaff = [], activeToken = null, cadreLimit = 8, cadreChart = null, tierChart = null;
-function initDropdowns() {
-LGAS.forEach(l => {
-document.getElementById('filterLga').add(new Option(l, l));
-document.getElementById('formLga').add(new Option(l, l));
-});
-CADRES.forEach(c => {
-document.getElementById('filterCadre').add(new Option(c, c));
-document.getElementById('formCadre').add(new Option(c, c));
-});
-}
-async function sbFetch(path, opts = {}) {
-const res = await fetch(${SUPABASE_URL}/rest/v1/${path}, {
-...opts,
-headers: { ...HEADERS, ...(opts.headers || {}) }
-});
-if (!res.ok) throw new Error(await res.text());
-return res.status === 204 ? null : res.json();
-}
-async function loadStaffData() {
-const st = document.getElementById('syncStatus');
-st.textContent = 'Syncing...';
-st.style.color = '#b45309';
-try {
-let rows = [], from = 0, step = 1000;
-while (true) {
-const batch = await sbFetch('yobe_hwfr_staff?select=*&order=id.desc', {
-headers: { 'Range': ${from}-${from + step - 1} }
-});
-rows = rows.concat(batch);
-if (batch.length < step) break;
-from += step;
-}
-allStaff = rows;
-st.textContent = ● Live Synced (${allStaff.length.toLocaleString()} records);
-st.style.color = '#047857';
-applyFilters();
-} catch (e) {
-st.textContent = Sync Error: ${e.message.slice(0, 60)};
-st.style.color = '#dc2626';
-}
-}
-function matchesAgencyScope(row, assignedScope) {
-const scope = (assignedScope || '').toLowerCase();
-const rowTier = (row.agency_or_tier || '').toLowerCase();
-const rowFac = (row.facility_name || '').toLowerCase();
-if (rowTier === scope || rowFac.includes(scope)) return true;
-if (scope.includes('ysphcmb') || scope.includes('primary health')) {
-return rowTier === 'primary health care' || rowFac.includes('phc') || rowFac.includes('ysphcmb');
-}
-if (scope.includes('yshmb') || scope.includes('hospital management')) {
-return rowTier === 'secondary hospitals' || rowFac.includes('general hospital') || rowFac.includes('yshmb');
-}
-if (scope.includes('ysuth')) return rowFac.includes('ysuth') || rowFac.includes('teaching hospital');
-if (scope.includes('fmc')) return rowFac.includes('fmc') || rowFac.includes('federal medical');
-if (scope.includes('private')) return rowTier.includes('private') || rowFac.includes('private') || rowFac.includes('clinic');
-if (scope.includes('malaria') || scope.includes('immunization')) {
-return rowFac.includes('malaria') || rowFac.includes('immuniz') || rowFac.includes('epidem');
-}
-const acronymMatch = scope.match(/\(([^)]+)\)/);
-if (acronymMatch && rowFac.includes(acronymMatch[1].toLowerCase())) return true;
-const keywords = ['yschma', 'yodma', 'yemsas', 'yosaca', 'shehu sule', 'nursing', 'health sciences', 'chst', 'smoh', 'ministry of health', 'contributory', 'drugs', 'ambulance'];
-for (const kw of keywords) {
-if (scope.includes(kw) && (rowFac.includes(kw) || rowTier.includes(kw))) return true;
-}
-return false;
-}
-function applyFilters() {
-const lga = document.getElementById('filterLga').value;
-const tier = document.getElementById('filterTier').value;
-const cadre = document.getElementById('filterCadre').value;
-const gender = document.getElementById('filterGender').value;
-const lic = document.getElementById('filterLicense').value;
-const q = document.getElementById('filterSearch').value.trim().toLowerCase();
-filteredStaff = allStaff.filter(r => {
-if (activeToken && activeToken.role_type === 'LGA' && r.lga !== activeToken.assigned_scope) return false;
-if (activeToken && activeToken.role_type === 'AGENCY' && !matchesAgencyScope(r, activeToken.assigned_scope)) return false;
-if (lga && r.lga !== lga) return false;
-if (tier && r.agency_or_tier !== tier) return false;
-if (cadre && r.cadre !== cadre) return false;
-if (gender && r.gender !== gender) return false;
-if (lic && r.license_status !== lic) return false;
-if (q && !(${r.full_name} ${r.staff_id} ${r.facility_name}.toLowerCase().includes(q))) return false;
-return true;
-});
-renderDashboard();
-}
-function resetFilters() {
-['filterLga','filterTier','filterCadre','filterGender','filterLicense','filterSearch'].forEach(id => document.getElementById(id).value = '');
-applyFilters();
-}
-function renderDashboard() {
-const total = filteredStaff.length;
-const facs = new Set(filteredStaff.map(r => r.facility_name)).size;
-const lgas = new Set(filteredStaff.map(r => r.lga)).size;
-const sba = filteredStaff.filter(r => ['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)).length;
-const r5 = filteredStaff.filter(r => Number(r.years_to_retire) <= 5).length;
-const r10 = filteredStaff.filter(r => Number(r.years_to_retire) <= 10).length;
-const lic = filteredStaff.filter(r => r.license_status === 'Licensed').length;
-const perm = filteredStaff.filter(r => r.appointment_type === 'Permanent').length;
-const fem = filteredStaff.filter(r => r.gender === 'Female').length;
-document.getElementById('kpiTotal').textContent = total.toLocaleString();
-document.getElementById('kpiTotalSub').textContent = ${facs} facilities across ${lgas}/17 LGAs;
-document.getElementById('kpiFacilities').textContent = facs.toLocaleString();
-document.getElementById('kpiLgas').textContent = ${lgas} / 17;
-document.getElementById('kpiSba').textContent = sba.toLocaleString();
-document.getElementById('kpiSbaPct').textContent = ${total ? ((sba/total)*100).toFixed(1) : 0}% of workforce;
-document.getElementById('kpiRetire5').textContent = r5.toLocaleString();
-document.getElementById('kpiRetire10').textContent = ${r10.toLocaleString()} within 10 yrs;
-document.getElementById('kpiLicensedPct').textContent = ${total ? Math.round((lic/total)*100) : 0}%;
-document.getElementById('kpiPermPct').textContent = ${total ? Math.round((perm/total)*100) : 0}% permanent;
-const femPct = total ? Math.round((fem/total)*100) : 50;
-document.getElementById('genderFemaleLabel').textContent = Female: ${femPct}% (${fem.toLocaleString()});
-document.getElementById('genderMaleLabel').textContent = Male: ${100-femPct}% (${(total-fem).toLocaleString()});
-document.getElementById('genderFemaleBar').style.width = ${femPct}%;
-document.getElementById('genderMaleBar').style.width = ${100-femPct}%;
-document.getElementById('retire0to2').textContent = filteredStaff.filter(r => r.years_to_retire <= 2).length.toLocaleString();
-document.getElementById('retire3to5').textContent = filteredStaff.filter(r => r.years_to_retire >= 3 && r.years_to_retire <= 5).length.toLocaleString();
-document.getElementById('retire6to10').textContent = filteredStaff.filter(r => r.years_to_retire >= 6 && r.years_to_retire <= 10).length.toLocaleString();
-document.getElementById('retireOver10').textContent = filteredStaff.filter(r => r.years_to_retire > 10).length.toLocaleString();
-document.getElementById('qualLicensed').textContent = lic.toLocaleString();
-document.getElementById('qualPending').textContent = filteredStaff.filter(r => r.license_status === 'Pending').length.toLocaleString();
-document.getElementById('qualUnlicensed').textContent = filteredStaff.filter(r => r.license_status === 'Unlicensed').length.toLocaleString();
-renderCharts();
-renderTables();
-}
-function setCadreLimit(n) {
-cadreLimit = n;
-document.getElementById('btnTop8').className = n===8 ? 'btn btn-primary' : 'btn';
-document.getElementById('btnAll14').className = n===14 ? 'btn btn-primary' : 'btn';
-renderCharts();
-}
-function renderCharts() {
-if (typeof Chart === 'undefined') return;
-const counts = CADRES.map(c => ({ c, n: filteredStaff.filter(r => r.cadre === c).length })).sort((a,b) => b.n - a.n).slice(0, cadreLimit);
-if (cadreChart) cadreChart.destroy();
-cadreChart = new Chart(document.getElementById('cadreChart'), {
-type: 'bar',
-data: { labels: counts.map(x => x.c), datasets: [{ data: counts.map(x => x.n), backgroundColor: '#065f46', borderRadius: 4 }] },
-options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-});
-const tiers = ['Primary Health Care','Secondary Hospitals','Tertiary (YSUTH / FMC)','Agencies & Private'];
-const tierData = tiers.map(t => filteredStaff.filter(r => r.agency_or_tier === t).length);
-if (tierChart) tierChart.destroy();
-tierChart = new Chart(document.getElementById('tierChart'), {
-type: 'doughnut',
-data: { labels: tiers, datasets: [{ data: tierData, backgroundColor: ['#065f46','#0d9488','#d97706','#3b82f6'] }] },
-options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
-});
-}
-function renderTables() {
-document.getElementById('lgaTableBody').innerHTML = LGAS.map(l => {
-const sub = filteredStaff.filter(r => r.lga === l);
-const sba = sub.filter(r => ['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)).length;
-const lic = sub.filter(r => r.license_status === 'Licensed').length;
-return <tr><td><strong>${l}</strong></td><td>${ZONES[l]}</td><td>${new Set(sub.map(r=>r.facility_name)).size}</td><td><strong>${sub.length.toLocaleString()}</strong></td><td>${sba.toLocaleString()}</td><td>${sub.length?Math.round((lic/sub.length)*100):0}%</td></tr>;
-}).join('');
-const facMap = {};
-filteredStaff.forEach(r => {
-const k = ${r.facility_name}||${r.lga};
-if (!facMap[k]) facMap[k] = { name: r.facility_name, lga: r.lga, tier: r.agency_or_tier, n: 0, sba: 0, lic: 0 };
-facMap[k].n++;
-if (['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)) facMap[k].sba++;
-if (r.license_status === 'Licensed') facMap[k].lic++;
-});
-document.getElementById('facilityTableBody').innerHTML = Object.values(facMap).sort((a,b)=>b.n-a.n).slice(0,100).map(f =>
-<tr><td><strong>${f.name}</strong></td><td>${f.lga}</td><td>${f.tier}</td><td><strong>${f.n}</strong></td><td>${f.sba}</td><td>${Math.round((f.lic/f.n)*100)}%</td></tr>
-).join('');
-document.getElementById('directoryCountLabel').textContent = Showing ${Math.min(200, filteredStaff.length)} of ${filteredStaff.length.toLocaleString()} filtered records;
-const canEdit = !!activeToken;
-document.getElementById('staffTableBody').innerHTML = filteredStaff.slice(0, 200).map(r => `
-${r.staff_id}
-${r.full_name}${r.gender}${r.cadre}${r.lga}\({r.facility_name} (\){r.agency_or_tier})${r.years_to_retire}y${r.license_status}{canEdit ? `<button class="btn" onclick="openEditModal('{r.staff_id}')">Edit Remove` : 'Locked'}`).join('');
-const flagged = filteredStaff.filter(r => r.cadre === 'Unknown' || r.license_status !== 'Licensed' || r.years_to_retire <= 5).slice(0, 150);
-document.getElementById('qualityTableBody').innerHTML = flagged.map(r => {
-const flags = [];
-if (r.cadre === 'Unknown') flags.push('Unknown Cadre');
-if (r.license_status !== 'Licensed') flags.push(r.license_status);
-if (r.years_to_retire <= 5) flags.push(Retiring in ${r.years_to_retire}y);
-return <tr><td>${r.staff_id}</td><td><strong>${r.full_name}</strong></td><td>${r.cadre}</td><td>${r.lga}</td><td>${flags.join(' • ')}</td></tr>;
-}).join('');
-}
-function switchTab(name) {
-['overview','demographics','geographic','facilities','directory','qualifications','quality'].forEach(t => {
-document.getElementById(view-${t}).classList.toggle('hidden', t !== name);
-document.getElementById(nav-${t}).classList.toggle('active', t === name);
-});
-}
-function handleEditorAccess() {
-if (activeToken) {
-switchTab('directory');
-openAddModal();
-} else {
-document.getElementById('tokenModal').classList.remove('hidden');
-}
-}
-function closeModal(id) {
-document.getElementById(id).classList.add('hidden');
-}
-async function verifyToken() {
-const code = document.getElementById('tokenInput').value.trim().toUpperCase();
-const err = document.getElementById('tokenError');
-try {
-const rows = await sbFetch(yobe_hwfr_tokens?token_code=eq.${encodeURIComponent(code)}&is_active=eq.true);
-if (!rows.length) {
-err.textContent = 'Invalid or inactive token code.';
-err.classList.remove('hidden');
-return;
-}
-activeToken = rows[0];
-err.classList.add('hidden');
-closeModal('tokenModal');
-document.getElementById('authBadge').textContent = ${activeToken.role_type}: ${activeToken.assigned_scope};
-document.getElementById('scopeBadge').textContent = activeToken.assigned_scope === 'ALL' ? 'YOBE STATE SMOH' : activeToken.assigned_scope;
-document.getElementById('btnLogout').classList.remove('hidden');
-document.getElementById('btnAddRow').classList.remove('hidden');
-document.getElementById('btnCsvUploadWrapper').classList.remove('hidden');
-switchTab('directory');
-applyFilters();
-} catch (e) {
-err.textContent = e.message;
-err.classList.remove('hidden');
-}
-}
-function logoutToken() {
-activeToken = null;
-document.getElementById('authBadge').textContent = 'Read-Only';
-document.getElementById('scopeBadge').textContent = 'YOBE STATE SMOH';
-['btnLogout','btnAddRow','btnCsvUploadWrapper'].forEach(id => document.getElementById(id).classList.add('hidden'));
-applyFilters();
-}
-function openAddModal() {
-document.getElementById('formStaffId').value = '';
-document.getElementById('formFullName').value = '';
-document.getElementById('formFacility').value = '';
-if (activeToken && activeToken.role_type === 'LGA') document.getElementById('formLga').value = activeToken.assigned_scope;
-if (activeToken && activeToken.role_type === 'AGENCY') {
-const tierSel = document.getElementById('formTier');
-if (![...tierSel.options].some(o => o.value === activeToken.assigned_scope)) {
-tierSel.add(new Option(activeToken.assigned_scope, activeToken.assigned_scope));
-}
-tierSel.value = activeToken.assigned_scope;
-}
-document.getElementById('staffModal').classList.remove('hidden');
-}
-function openEditModal(id) {
-const r = allStaff.find(x => x.staff_id === id);
-if (!r) return;
-document.getElementById('formStaffId').value = r.staff_id;
-document.getElementById('formFullName').value = r.full_name;
-document.getElementById('formGender').value = r.gender;
-document.getElementById('formCadre').value = r.cadre;
-document.getElementById('formLga').value = r.lga;
-const tierSel = document.getElementById('formTier');
-if (![...tierSel.options].some(o => o.value === r.agency_or_tier)) {
-tierSel.add(new Option(r.agency_or_tier, r.agency_or_tier));
-}
-tierSel.value = r.agency_or_tier;
-document.getElementById('formFacility').value = r.facility_name;
-document.getElementById('formAppointment').value = r.appointment_type;
-document.getElementById('formRetire').value = r.years_to_retire;
-document.getElementById('formLicense').value = r.license_status;
-document.getElementById('staffModal').classList.remove('hidden');
-}
-async function saveStaffRecord(e) {
-e.preventDefault();
-const payload = {
-staff_id: document.getElementById('formStaffId').value.trim().toUpperCase(),
-full_name: document.getElementById('formFullName').value.trim(),
-gender: document.getElementById('formGender').value,
-cadre: document.getElementById('formCadre').value,
-lga: (activeToken && activeToken.role_type === 'LGA') ? activeToken.assigned_scope : document.getElementById('formLga').value,
-agency_or_tier: (activeToken && activeToken.role_type === 'AGENCY') ? activeToken.assigned_scope : document.getElementById('formTier').value,
-facility_name: document.getElementById('formFacility').value.trim(),
-appointment_type: document.getElementById('formAppointment').value,
-years_to_retire: Number(document.getElementById('formRetire').value),
-license_status: document.getElementById('formLicense').value,
-updated_by_token: activeToken.token_code
-};
-await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', {
-method: 'POST',
-headers: { 'Prefer': 'resolution=merge-duplicates' },
-body: JSON.stringify([payload])
-});
-closeModal('staffModal');
-loadStaffData();
-}
-async function deleteStaff(id) {
-if (!confirm(Remove ${id} permanently?)) return;
-await sbFetch(yobe_hwfr_staff?staff_id=eq.${encodeURIComponent(id)}, { method: 'DELETE' });
-loadStaffData();
-}
-function downloadCsvTemplate() {
-const csv = 'staff_id,full_name,gender,lga,agency_or_tier,facility_name,cadre,appointment_type,license_status,years_to_retire\nYB-PSN-00101,Amina Musa,Female,Damaturu,Primary Health Care,Nayinawa PHC,Nurses & Midwives,Permanent,Licensed,18\n';
-const a = document.createElement('a');
-a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-a.download = 'yobe_hwfr_upload_template.csv';
-a.click();
-}
-function exportFilteredCsv() {
-const cols = ['staff_id','full_name','gender','lga','agency_or_tier','facility_name','cadre','appointment_type','license_status','years_to_retire'];
-const lines = [cols.join(',')].concat(filteredStaff.map(r => cols.map(c => "${String(r[c]??'').replace(/"/g,'""')}").join(',')));
-const a = document.createElement('a');
-a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-a.download = 'yobe_hwfr_export.csv';
-a.click();
-}
-async function handleCsvUpload(e) {
-const file = e.target.files[0];
-if (!file) return;
-const text = await file.text();
-const lines = text.split(/\r?\n/).filter(Boolean);
-const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
-const seen = new Set(), batch = [];
-for (let i = 1; i < lines.length; i++) {
-const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g,''));
-const row = {};
-headers.forEach((h, idx) => row[h] = vals[idx]);
-if (!row.staff_id) continue;
-row.staff_id = row.staff_id.toUpperCase();
-if (seen.has(row.staff_id)) continue;
-seen.add(row.staff_id);
-if (activeToken && activeToken.role_type === 'LGA') row.lga = activeToken.assigned_scope;
-if (activeToken && activeToken.role_type === 'AGENCY') row.agency_or_tier = activeToken.assigned_scope;
-row.years_to_retire = Number(row.years_to_retire || 15);
-row.updated_by_token = activeToken.token_code;
-batch.push(row);
-}
-for (let i = 0; i < batch.length; i += 500) {
-await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', {
-method: 'POST',
-headers: { 'Prefer': 'resolution=merge-duplicates' },
-body: JSON.stringify(batch.slice(i, i + 500))
-});
-}
-alert(Uploaded & deduplicated ${batch.length} records!);
-loadStaffData();
-}
-    initDropdowns();
-    loadStaffData();
+      <select id="filterGender" onchange="applyFilters()"><option value="">All Genders</option><option value="Female">Female</option><option value="Male">Male</option></select>
+      <select id="filterLicense" onchange="applyFilters()"><option value="">All License Status</option><option value="Licensed">Licensed</option><option value="Pending">Pending</option><option value="Unlicensed">Unlicensed</option></select>
+      <input id="filterSearch" type="text" placeholder="Search name, ID, facility..." oninput="applyFilters()" />
+      <button class="btn" onclick="resetFilters()">Reset</button>
+    </div>
+    <section id="view-overview">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">Active Workers <span>👥</span></div><div id="kpiTotal" class="kpi-val">0</div><div id="kpiTotalSub" class="kpi-sub">Live Supabase count</div></div>
+    <div class="card"><div class="kpi-label">Facilities <span>🏥</span></div><div id="kpiFacilities" class="kpi-val">0</div><div class="kpi-sub">Unique health facilities</div></div>
+        <div class="card"><div class="kpi-label">LGAs Covered <span>📍</span></div><div id="kpiLgas" class="kpi-val">0 / 17</div><div class="kpi-sub">Statewide reach</div></div>
+        <div class="card"><div class="kpi-label">Skilled Birth Att. <span>🩺</span></div><div id="kpiSba" class="kpi-val">0</div><div id="kpiSbaPct" class="kpi-sub">0% of workforce</div></div>
+        <div class="card"><div class="kpi-label">Retiring ≤ 5 Yrs <span>⏳</span></div><div id="kpiRetire5" class="kpi-val" style="color:var(--warn);">0</div><div id="kpiRetire10" class="kpi-sub">0 within 10 yrs</div></div>
+        <div class="card"><div class="kpi-label">Licensed <span>🎓</span></div><div id="kpiLicensedPct" class="kpi-val" style="color:var(--primary);">0%</div><div id="kpiPermPct" class="kpi-sub">0% permanent</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Workforce by Standardized Cadre (14 Categories)</span><div style="display:flex;gap:6px;"><button id="btnTop8" class="btn btn-primary" onclick="setCadreLimit(8)">Top 8</button><button id="btnAll14" class="btn" onclick="setCadreLimit(14)">All 14</button></div></div>
+          <div class="chart-wrap"><canvas id="cadreChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Distribution by Facility Tier</span></div>
+          <div class="chart-wrap" style="height:210px;"><canvas id="tierChart"></canvas></div>
+          <div style="margin-top:14px;"><div class="gender-labels"><span id="genderFemaleLabel">Female: 0%</span><span id="genderMaleLabel">Male: 0%</span></div><div class="gender-bar"><div id="genderFemaleBar" class="gender-fem" style="width:50%;"></div><div id="genderMaleBar" class="gender-male" style="width:50%;"></div></div></div>
+        </div>
+      </div>
+      <div class="quick-nav-grid">
+        <div class="quick-card" onclick="switchTab('demographics')"><div class="quick-title">👥 Retirement Cliff →</div><div class="quick-sub">5 &amp; 10-year succession windows</div></div>
+        <div class="quick-card" onclick="switchTab('geographic')"><div class="quick-title">📍 17 LGAs Breakdown →</div><div class="quick-sub">Workforce by LGA &amp; Senatorial Zone</div></div>
+        <div class="quick-card" onclick="switchTab('facilities')"><div class="quick-title">🏥 Facility Deep-Dive →</div><div class="quick-sub">Facility-level staffing &amp; SBA share</div></div>
+        <div class="quick-card" onclick="switchTab('directory')"><div class="quick-title">📋 Staff Directory &amp; CSV →</div><div class="quick-sub">Search, edit, add, remove &amp; bulk upload</div></div>
+        <div class="quick-card" onclick="switchTab('qualifications')"><div class="quick-title">🎓 Regulatory Licensing →</div><div class="quick-sub">MDCN, NMCN, PCN &amp; CHPRBN status</div></div>
+        <div class="quick-card" onclick="switchTab('quality')"><div class="quick-title">🛡 Data Quality Watchlist →</div><div class="quick-sub">Flagged records &amp; compliance audit</div></div>
+      </div>
+    </section>
+        <section id="view-demographics" class="hidden">
+      <div class="card"><div class="card-header"><span class="card-title">Retirement Cliff Analysis</span></div>
+        <div class="retire-grid">
+          <div class="retire-box"><div class="kpi-label">0–2 Years</div><div id="retire0to2" class="retire-num" style="color:var(--danger);">0</div></div>
+          <div class="retire-box"><div class="kpi-label">3–5 Years</div><div id="retire3to5" class="retire-num" style="color:var(--warn);">0</div></div>
+          <div class="retire-box"><div class="kpi-label">6–10 Years</div><div id="retire6to10" class="retire-num">0</div></div>
+          <div class="retire-box"><div class="kpi-label">&gt;10 Years</div><div id="retireOver10" class="retire-num" style="color:var(--primary);">0</div></div>
+        </div>
+      </div>
+    </section>
+    <section id="view-geographic" class="hidden"><div class="card"><div class="card-header"><span class="card-title">Geographic Distribution Across 17 LGAs</span></div><div style="overflow-x:auto;"><table><thead><tr><th>LGA</th><th>Zone</th><th>Facilities</th><th>Staff</th><th>SBA</th><th>Licensed %</th></tr></thead><tbody id="lgaTableBody"></tbody></table></div></div></section>
+    <section id="view-facilities" class="hidden"><div class="card"><div class="card-header"><span class="card-title">Facility Deep-Dive (Top 100 Facilities)</span></div><div style="overflow-x:auto;"><table><thead><tr><th>Facility</th><th>LGA</th><th>Tier / Agency</th><th>Staff</th><th>SBA</th><th>Licensed %</th></tr></thead><tbody id="facilityTableBody"></tbody></table></div></div></section>
+    <section id="view-directory" class="hidden">
+      <div class="card">
+        <div class="card-header"><span id="directoryCountLabel" class="card-title">Showing 0 records</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button id="btnAddRow" class="btn btn-primary hidden" onclick="openAddModal()">+ Add Personnel</button><label id="btnCsvUploadWrapper" class="btn hidden" style="margin:0;">⬆ Upload CSV<input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event)" /></label><button class="btn" onclick="downloadCsvTemplate()">📄 CSV Template</button><button class="btn" onclick="exportFilteredCsv()">⬇ Export CSV</button></div></div>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Staff ID</th><th>Full Name</th><th>Gender</th><th>Cadre</th><th>LGA</th><th>Facility &amp; Tier</th><th>Retire</th><th>License</th><th>Actions</th></tr></thead><tbody id="staffTableBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="view-qualifications" class="hidden"><div class="card"><div class="card-header"><span class="card-title">Regulatory Licensing Status</span></div><div class="retire-grid" style="grid-template-columns:repeat(3,1fr);"><div class="retire-box"><div class="kpi-label">Licensed</div><div id="qualLicensed" class="retire-num" style="color:var(--primary);">0</div></div><div class="retire-box"><div class="kpi-label">Pending Renewal</div><div id="qualPending" class="retire-num" style="color:var(--warn);">0</div></div><div class="retire-box"><div class="kpi-label">Unlicensed / Support</div><div id="qualUnlicensed" class="retire-num" style="color:var(--danger);">0</div></div></div></div></section>
+    <section id="view-quality" class="hidden"><div class="card"><div class="card-header"><span class="card-title">Data Quality Watchlist</span></div><div style="overflow-x:auto;"><table><thead><tr><th>Staff ID</th><th>Name</th><th>Cadre</th><th>LGA</th><th>Issue Flagged</th></tr></thead><tbody id="qualityTableBody"></tbody></table></div></div></section>
+  </main>
+  <footer class="footer">Yobe State Health Workforce Registry (HWFR) • Yobe State Ministry of Health (SMOH) • 17 Local Government Areas</footer>
+  <div id="tokenModal" class="modal-backdrop hidden"><div class="modal" style="max-width:400px;"><div class="modal-header"><strong>Focal Person Token Verification</strong><button class="btn" onclick="closeModal('tokenModal')">×</button></div><p style="color:var(--muted);font-size:12px;margin-bottom:12px;">Enter your Master, LGA, or Agency access token to unlock registry editing and CSV uploads.</p><div class="form-group"><input id="tokenInput" type="password" placeholder="Enter access token..." /></div><div id="tokenError" class="hidden" style="color:var(--danger);font-size:11px;margin-bottom:10px;"></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn" onclick="closeModal('tokenModal')">Cancel</button><button class="btn btn-primary" onclick="verifyToken()">Unlock</button></div></div></div>
+  <div id="staffModal" class="modal-backdrop hidden"><div class="modal"><div class="modal-header"><strong>Add / Edit Health Worker</strong><button class="btn" onclick="closeModal('staffModal')">×</button></div><form onsubmit="saveStaffRecord(event)"><div class="form-grid"><div class="form-group"><label>Staff ID / PSN *</label><input id="formStaffId" required /></div><div class="form-group"><label>Full Name *</label><input id="formFullName" required /></div><div class="form-group"><label>Gender *</label><select id="formGender"><option>Female</option><option>Male</option></select></div><div class="form-group"><label>Cadre *</label><select id="formCadre"></select></div><div class="form-group"><label>LGA *</label><select id="formLga"></select></div><div class="form-group"><label>Tier / Agency *</label><select id="formTier"><option>Primary Health Care</option><option>Secondary Hospitals</option><option>Tertiary (YSUTH / FMC)</option><option>Agencies &amp; Private</option></select></div><div class="form-group"><label>Facility Name *</label><input id="formFacility" required /></div><div class="form-group"><label>Appointment *</label><select id="formAppointment"><option>Permanent</option><option>Contract / Ad-hoc</option></select></div><div class="form-group"><label>Years to Retire *</label><input id="formRetire" type="number" min="0" max="45" value="15" required /></div><div class="form-group"><label>License Status *</label><select id="formLicense"><option>Licensed</option><option>Pending</option><option>Unlicensed</option></select></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;"><button type="button" class="btn" onclick="closeModal('staffModal')">Cancel</button><button type="submit" class="btn btn-primary">Save Record</button></div></form></div></div>
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_cwX04cSRrEqyAwNbt51MHg_YqmS7Lvm';
+    const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+    const LGAS = ['Bade','Bursari','Damaturu','Fika','Fune','Geidam','Gujba','Gulani','Jakusko','Karasuwa','Machina','Nangere','Nguru','Potiskum','Tarmuwa','Yunusari','Yusufari'];
+    const ZONES = { Bade:'Yobe North',Jakusko:'Yobe North',Karasuwa:'Yobe North',Machina:'Yobe North',Nguru:'Yobe North',Yusufari:'Yobe North', Bursari:'Yobe East',Damaturu:'Yobe East',Geidam:'Yobe East',Gujba:'Yobe East',Gulani:'Yobe East',Tarmuwa:'Yobe East',Yunusari:'Yobe East', Fika:'Yobe South',Fune:'Yobe South',Nangere:'Yobe South',Potiskum:'Yobe South' };
+    const CADRES = ['Administration & Support','Community Health Workers','Dental','Doctors & Specialists','Environmental & Public Health','Health Information & Records','Health Promotion & Social','Laboratory & Diagnostics','Nurses & Midwives','Nutrition & Dietetics','Other Allied Health','Pharmacy','Rehabilitation & Allied Therapy','Unknown'];
+    let allStaff = [], filteredStaff = [], activeToken = null, cadreLimit = 8, cadreChart = null, tierChart = null;
+
+    function initDropdowns() {
+      LGAS.forEach(l => { document.getElementById('filterLga').add(new Option(l, l)); document.getElementById('formLga').add(new Option(l, l)); });
+      CADRES.forEach(c => { document.getElementById('filterCadre').add(new Option(c, c)); document.getElementById('formCadre').add(new Option(c, c)); });
+    }
+    async function sbFetch(path, opts = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { ...HEADERS, ...(opts.headers || {}) } });
+      if (!res.ok) throw new Error(await res.text());
+      return res.status === 204 ? null : res.json();
+    }
+    async function loadStaffData() {
+      const st = document.getElementById('syncStatus'); st.textContent = 'Syncing...'; st.style.color = '#b45309';
+      try {
+        let rows = [], from = 0, step = 1000;
+        while (true) {
+          const batch = await sbFetch('yobe_hwfr_staff?select=*&order=id.desc', { headers: { 'Range': `${from}-${from + step - 1}` } });
+          rows = rows.concat(batch); if (batch.length < step) break; from += step;
+        }
+        allStaff = rows; st.textContent = `● Live Synced (${allStaff.length.toLocaleString()} records)`; st.style.color = '#047857'; applyFilters();
+      } catch (e) { st.textContent = `Sync Error: ${e.message.slice(0, 60)}`; st.style.color = '#dc2626'; }
+    }
+    function matchesAgencyScope(row, assignedScope) {
+      const scope = (assignedScope || '').toLowerCase(), rowTier = (row.agency_or_tier || '').toLowerCase(), rowFac = (row.facility_name || '').toLowerCase();
+      if (rowTier === scope || rowFac.includes(scope)) return true;
+      if (scope.includes('ysphcmb') || scope.includes('primary health')) return rowTier === 'primary health care' || rowFac.includes('phc') || rowFac.includes('ysphcmb');
+      if (scope.includes('yshmb') || scope.includes('hospital management')) return rowTier === 'secondary hospitals' || rowFac.includes('general hospital') || rowFac.includes('yshmb');
+      if (scope.includes('ysuth')) return rowFac.includes('ysuth') || rowFac.includes('teaching hospital');
+      if (scope.includes('fmc')) return rowFac.includes('fmc') || rowFac.includes('federal medical');
+      if (scope.includes('private')) return rowTier.includes('private') || rowFac.includes('private') || rowFac.includes('clinic');
+      if (scope.includes('malaria') || scope.includes('immunization')) return rowFac.includes('malaria') || rowFac.includes('immuniz') || rowFac.includes('epidem');
+      const acronymMatch = scope.match(/\(([^)]+)\)/);
+      if (acronymMatch && rowFac.includes(acronymMatch[1].toLowerCase())) return true;
+      const keywords = ['yschma','yodma','yemsas','yosaca','shehu sule','nursing','health sciences','chst','smoh','ministry of health','contributory','drugs','ambulance'];
+      for (const kw of keywords) if (scope.includes(kw) && (rowFac.includes(kw) || rowTier.includes(kw))) return true;
+      return false;
+    }
+    function applyFilters() {
+      const lga = document.getElementById('filterLga').value, tier = document.getElementById('filterTier').value, cadre = document.getElementById('filterCadre').value;
+      const gender = document.getElementById('filterGender').value, lic = document.getElementById('filterLicense').value, q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      filteredStaff = allStaff.filter(r => {
+        if (activeToken && activeToken.role_type === 'LGA' && r.lga !== activeToken.assigned_scope) return false;
+        if (activeToken && activeToken.role_type === 'AGENCY' && !matchesAgencyScope(r, activeToken.assigned_scope)) return false;
+        if (lga && r.lga !== lga) return false; if (tier && r.agency_or_tier !== tier) return false; if (cadre && r.cadre !== cadre) return false;
+        if (gender && r.gender !== gender) return false; if (lic && r.license_status !== lic) return false;
+        if (q && !(`${r.full_name} ${r.staff_id} ${r.facility_name}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      renderDashboard();
+    }
+    function resetFilters() { ['filterLga','filterTier','filterCadre','filterGender','filterLicense','filterSearch'].forEach(id => document.getElementById(id).value = ''); applyFilters(); }
+    function renderDashboard() {
+      const total = filteredStaff.length, facs = new Set(filteredStaff.map(r => r.facility_name)).size, lgas = new Set(filteredStaff.map(r => r.lga)).size;
+      const sba = filteredStaff.filter(r => ['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)).length;
+      const r5 = filteredStaff.filter(r => Number(r.years_to_retire) <= 5).length, r10 = filteredStaff.filter(r => Number(r.years_to_retire) <= 10).length;
+      const lic = filteredStaff.filter(r => r.license_status === 'Licensed').length, perm = filteredStaff.filter(r => r.appointment_type === 'Permanent').length;
+      const fem = filteredStaff.filter(r => r.gender === 'Female').length;
+      document.getElementById('kpiTotal').textContent = total.toLocaleString();
+      document.getElementById('kpiTotalSub').textContent = `${facs} facilities across ${lgas}/17 LGAs`;
+      document.getElementById('kpiFacilities').textContent = facs.toLocaleString();
+      document.getElementById('kpiLgas').textContent = `${lgas} / 17`;
+      document.getElementById('kpiSba').textContent = sba.toLocaleString();
+      document.getElementById('kpiSbaPct').textContent = `${total ? ((sba/total)*100).toFixed(1) : 0}% of workforce`;
+      document.getElementById('kpiRetire5').textContent = r5.toLocaleString();
+      document.getElementById('kpiRetire10').textContent = `${r10.toLocaleString()} within 10 yrs`;
+      document.getElementById('kpiLicensedPct').textContent = `${total ? Math.round((lic/total)*100) : 0}%`;
+      document.getElementById('kpiPermPct').textContent = `${total ? Math.round((perm/total)*100) : 0}% permanent`;
+      const femPct = total ? Math.round((fem/total)*100) : 50;
+      document.getElementById('genderFemaleLabel').textContent = `Female: ${femPct}% (${fem.toLocaleString()})`;
+      document.getElementById('genderMaleLabel').textContent = `Male: ${100-femPct}% (${(total-fem).toLocaleString()})`;
+      document.getElementById('genderFemaleBar').style.width = `${femPct}%`;
+      document.getElementById('genderMaleBar').style.width = `${100-femPct}%`;
+      document.getElementById('retire0to2').textContent = filteredStaff.filter(r => r.years_to_retire <= 2).length.toLocaleString();
+      document.getElementById('retire3to5').textContent = filteredStaff.filter(r => r.years_to_retire >= 3 && r.years_to_retire <= 5).length.toLocaleString();
+      document.getElementById('retire6to10').textContent = filteredStaff.filter(r => r.years_to_retire >= 6 && r.years_to_retire <= 10).length.toLocaleString();
+      document.getElementById('retireOver10').textContent = filteredStaff.filter(r => r.years_to_retire > 10).length.toLocaleString();
+      document.getElementById('qualLicensed').textContent = lic.toLocaleString();
+      document.getElementById('qualPending').textContent = filteredStaff.filter(r => r.license_status === 'Pending').length.toLocaleString();
+      document.getElementById('qualUnlicensed').textContent = filteredStaff.filter(r => r.license_status === 'Unlicensed').length.toLocaleString();
+      renderCharts(); renderTables();
+    }
+    function setCadreLimit(n) { cadreLimit = n; document.getElementById('btnTop8').className = n===8 ? 'btn btn-primary' : 'btn'; document.getElementById('btnAll14').className = n===14 ? 'btn btn-primary' : 'btn'; renderCharts(); }
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const counts = CADRES.map(c => ({ c, n: filteredStaff.filter(r => r.cadre === c).length })).sort((a,b) => b.n - a.n).slice(0, cadreLimit);
+      if (cadreChart) cadreChart.destroy();
+      cadreChart = new Chart(document.getElementById('cadreChart'), { type: 'bar', data: { labels: counts.map(x => x.c), datasets: [{ data: counts.map(x => x.n), backgroundColor: '#065f46', borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      const tiers = ['Primary Health Care','Secondary Hospitals','Tertiary (YSUTH / FMC)','Agencies & Private'];
+      if (tierChart) tierChart.destroy();
+      tierChart = new Chart(document.getElementById('tierChart'), { type: 'doughnut', data: { labels: tiers, datasets: [{ data: tiers.map(t => filteredStaff.filter(r => r.agency_or_tier === t).length), backgroundColor: ['#065f46','#0d9488','#d97706','#3b82f6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } } });
+    }
+    function renderTables() {
+      document.getElementById('lgaTableBody').innerHTML = LGAS.map(l => {
+        const sub = filteredStaff.filter(r => r.lga === l), sba = sub.filter(r => ['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)).length, lic = sub.filter(r => r.license_status === 'Licensed').length;
+        return `<tr><td><strong>${l}</strong></td><td>${ZONES[l]}</td><td>${new Set(sub.map(r=>r.facility_name)).size}</td><td><strong>${sub.length.toLocaleString()}</strong></td><td>${sba.toLocaleString()}</td><td>${sub.length?Math.round((lic/sub.length)*100):0}%</td></tr>`;
+      }).join('');
+      const facMap = {};
+      filteredStaff.forEach(r => {
+        const k = `${r.facility_name}||${r.lga}`;
+        if (!facMap[k]) facMap[k] = { name: r.facility_name, lga: r.lga, tier: r.agency_or_tier, n: 0, sba: 0, lic: 0 };
+        facMap[k].n++; if (['Nurses & Midwives','Doctors & Specialists'].includes(r.cadre)) facMap[k].sba++; if (r.license_status === 'Licensed') facMap[k].lic++;
+      });
+      document.getElementById('facilityTableBody').innerHTML = Object.values(facMap).sort((a,b)=>b.n-a.n).slice(0,100).map(f => `<tr><td><strong>${f.name}</strong></td><td>${f.lga}</td><td>${f.tier}</td><td><strong>${f.n}</strong></td><td>${f.sba}</td><td>${Math.round((f.lic/f.n)*100)}%</td></tr>`).join('');
+      document.getElementById('directoryCountLabel').textContent = `Showing ${Math.min(200, filteredStaff.length)} of ${filteredStaff.length.toLocaleString()} filtered records`;
+      const canEdit = !!activeToken;
+      document.getElementById('staffTableBody').innerHTML = filteredStaff.slice(0, 200).map(r => `<tr><td>${r.staff_id}</td><td><strong>${r.full_name}</strong></td><td>${r.gender}</td><td>${r.cadre}</td><td>${r.lga}</td><td>${r.facility_name} (${r.agency_or_tier})</td><td>${r.years_to_retire}y</td><td>${r.license_status}</td><td>${canEdit ? `<button class="btn" onclick="openEditModal('${r.staff_id}')">Edit</button> <button class="btn btn-danger" onclick="deleteStaff('${r.staff_id}')">Remove</button>` : 'Locked'}</td></tr>`).join('');
+      const flagged = filteredStaff.filter(r => r.cadre === 'Unknown' || r.license_status !== 'Licensed' || r.years_to_retire <= 5).slice(0, 150);
+      document.getElementById('qualityTableBody').innerHTML = flagged.map(r => {
+        const flags = []; if (r.cadre === 'Unknown') flags.push('Unknown Cadre'); if (r.license_status !== 'Licensed') flags.push(r.license_status); if (r.years_to_retire <= 5) flags.push(`Retiring in ${r.years_to_retire}y`);
+        return `<tr><td>${r.staff_id}</td><td><strong>${r.full_name}</strong></td><td>${r.cadre}</td><td>${r.lga}</td><td>${flags.join(' • ')}</td></tr>`;
+      }).join('');
+    }
+    function switchTab(name) { ['overview','demographics','geographic','facilities','directory','qualifications','quality'].forEach(t => { document.getElementById(`view-${t}`).classList.toggle('hidden', t !== name); document.getElementById(`nav-${t}`).classList.toggle('active', t === name); }); }
+    function handleEditorAccess() { if (activeToken) { switchTab('directory'); openAddModal(); } else { document.getElementById('tokenModal').classList.remove('hidden'); } }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    async function verifyToken() {
+      const code = document.getElementById('tokenInput').value.trim().toUpperCase(), err = document.getElementById('tokenError');
+      try {
+        const rows = await sbFetch(`yobe_hwfr_tokens?token_code=eq.${encodeURIComponent(code)}&is_active=eq.true`);
+        if (!rows.length) { err.textContent = 'Invalid or inactive token code.'; err.classList.remove('hidden'); return; }
+        activeToken = rows[0]; err.classList.add('hidden'); closeModal('tokenModal');
+        document.getElementById('authBadge').textContent = `${activeToken.role_type}: ${activeToken.assigned_scope}`;
+        document.getElementById('scopeBadge').textContent = activeToken.assigned_scope === 'ALL' ? 'YOBE STATE SMOH' : activeToken.assigned_scope;
+        document.getElementById('btnLogout').classList.remove('hidden'); document.getElementById('btnAddRow').classList.remove('hidden'); document.getElementById('btnCsvUploadWrapper').classList.remove('hidden');
+        switchTab('directory'); applyFilters();
+      } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+    }
+    function logoutToken() { activeToken = null; document.getElementById('authBadge').textContent = 'Read-Only'; document.getElementById('scopeBadge').textContent = 'YOBE STATE SMOH'; ['btnLogout','btnAddRow','btnCsvUploadWrapper'].forEach(id => document.getElementById(id).classList.add('hidden')); applyFilters(); }
+    function openAddModal() {
+      document.getElementById('formStaffId').value = ''; document.getElementById('formFullName').value = ''; document.getElementById('formFacility').value = '';
+      if (activeToken && activeToken.role_type === 'LGA') document.getElementById('formLga').value = activeToken.assigned_scope;
+      if (activeToken && activeToken.role_type === 'AGENCY') {
+        const tierSel = document.getElementById('formTier');
+        if (![...tierSel.options].some(o => o.value === activeToken.assigned_scope)) tierSel.add(new Option(activeToken.assigned_scope, activeToken.assigned_scope));
+        tierSel.value = activeToken.assigned_scope;
+      }
+    function openEditModal(id) {
+      const r = allStaff.find(x => x.staff_id === id); if (!r) return;
+      document.getElementById('formStaffId').value = r.staff_id; document.getElementById('formFullName').value = r.full_name; document.getElementById('formGender').value = r.gender;
+      document.getElementById('formCadre').value = r.cadre; document.getElementById('formLga').value = r.lga;
+      const tierSel = document.getElementById('formTier');
+      if (![...tierSel.options].some(o => o.value === r.agency_or_tier)) tierSel.add(new Option(r.agency_or_tier, r.agency_or_tier));
+      tierSel.value = r.agency_or_tier; document.getElementById('formFacility').value = r.facility_name; document.getElementById('formAppointment').value = r.appointment_type;
+      document.getElementById('formRetire').value = r.years_to_retire; document.getElementById('formLicense').value = r.license_status;
+      document.getElementById('staffModal').classList.remove('hidden');
+    }
+    async function saveStaffRecord(e) {
+      e.preventDefault();
+      const payload = {
+        staff_id: document.getElementById('formStaffId').value.trim().toUpperCase(), full_name: document.getElementById('formFullName').value.trim(), gender: document.getElementById('formGender').value,
+        cadre: document.getElementById('formCadre').value, lga: (activeToken && activeToken.role_type === 'LGA') ? activeToken.assigned_scope : document.getElementById('formLga').value,
+        agency_or_tier: (activeToken && activeToken.role_type === 'AGENCY') ? activeToken.assigned_scope : document.getElementById('formTier').value,
+        facility_name: document.getElementById('formFacility').value.trim(), appointment_type: document.getElementById('formAppointment').value,
+        years_to_retire: Number(document.getElementById('formRetire').value), license_status: document.getElementById('formLicense').value, updated_by_token: activeToken.token_code
+      };
+      await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify([payload]) });
+      closeModal('staffModal'); loadStaffData();
+    }
+    async function deleteStaff(id) { if (!confirm(`Remove ${id} permanently?`)) return; await sbFetch(`yobe_hwfr_staff?staff_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); loadStaffData(); }
+    function downloadCsvTemplate() {
+      const csv = 'staff_id,full_name,gender,lga,agency_or_tier,facility_name,cadre,appointment_type,license_status,years_to_retire\nYB-PSN-00101,Amina Musa,Female,Damaturu,Primary Health Care,Nayinawa PHC,Nurses & Midwives,Permanent,Licensed,18\n';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'yobe_hwfr_upload_template.csv'; a.click();
+    }
+    function exportFilteredCsv() {
+      const cols = ['staff_id','full_name','gender','lga','agency_or_tier','facility_name','cadre','appointment_type','license_status','years_to_retire'];
+      const lines = [cols.join(',')].concat(filteredStaff.map(r => cols.map(c => `"${String(r[c]??'').replace(/"/g,'""')}"`).join(',')));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'yobe_hwfr_export.csv'; a.click();
+    }
+    async function handleCsvUpload(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const lines = (await file.text()).split(/\r?\n/).filter(Boolean), headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,'')), seen = new Set(), batch = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g,'')), row = {}; headers.forEach((h, idx) => row[h] = vals[idx]);
+        if (!row.staff_id) continue; row.staff_id = row.staff_id.toUpperCase(); if (seen.has(row.staff_id)) continue; seen.add(row.staff_id);
+        if (activeToken && activeToken.role_type === 'LGA') row.lga = activeToken.assigned_scope;
+        if (activeToken && activeToken.role_type === 'AGENCY') row.agency_or_tier = activeToken.assigned_scope;
+        row.years_to_retire = Number(row.years_to_retire || 15); row.updated_by_token = activeToken.token_code; batch.push(row);
+      }
+      for (let i = 0; i < batch.length; i += 500) await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify(batch.slice(i, i + 500)) });
+      alert(`Uploaded & deduplicated ${batch.length} records!`); loadStaffData();
+    }
+    initDropdowns(); loadStaffData();
   </script>
 </body>
 </html>
