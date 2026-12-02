@@ -329,20 +329,35 @@
       const lines = [cols.join(',')].concat(filteredStaff.map(r => cols.map(c => '"' + String(r[c] ?? '').split('"').join('""') + '"').join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'yobe_hwfr_export.csv'; a.click();
     }
-    async function handleCsvUpload(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const lines = (await file.text()).split(/\r?\n/).filter(Boolean), headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,'')), seen = new Set(), batch = [];
-      for (let i = 1; i < lines.length; i++) {
-        const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g,'')), row = {}; headers.forEach((h, idx) => row[h] = vals[idx]);
-        if (!row.staff_id) continue; row.staff_id = row.staff_id.toUpperCase(); if (seen.has(row.staff_id)) continue; seen.add(row.staff_id);
-        if (activeToken && activeToken.role_type === 'LGA') row.lga = activeToken.assigned_scope;
-        if (activeToken && activeToken.role_type === 'AGENCY') row.agency_or_tier = activeToken.assigned_scope;
-        row.years_to_retire = Number(row.years_to_retire || 15); row.updated_by_token = activeToken.token_code; batch.push(row);
-      }
-      for (let i = 0; i < batch.length; i += 500) await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify(batch.slice(i, i + 500)) });
-      alert('Uploaded & deduplicated ' + batch.length + ' records!'); loadStaffData();
-    }
-    initDropdowns(); loadStaffData();
-  </script>
+async function handleCsvUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const lines = (await file.text()).split(/\r?\n/).filter(Boolean), headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  const seen = new Set(), batch = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, '')), row = {};
+    headers.forEach((h, idx) => row[h] = vals[idx] || '');
+    if (!row.staff_id) continue;
+    row.staff_id = row.staff_id.toUpperCase();
+    if (seen.has(row.staff_id)) continue;
+    seen.add(row.staff_id);
+    if (activeToken && activeToken.role_type === 'LGA') row.lga = activeToken.assigned_scope;
+    if (activeToken && activeToken.role_type === 'AGENCY') row.agency_or_tier = activeToken.assigned_scope;
+    row.years_to_retire = Number(row.years_to_retire || 15);
+    row.updated_by_token = activeToken ? activeToken.token_code : 'ADMIN';
+    batch.push(row);
+  }
+  if (!batch.length) { alert('No valid staff rows found in CSV.'); return; }
+  await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', {
+    method: 'POST',
+    headers: Object.assign({}, HEADERS, { 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify(batch)
+  });
+  e.target.value = '';
+  alert('Uploaded ' + batch.length + ' staff record(s) successfully.');
+  loadStaffData();
+}
+
+loadStaffData();
+</script>
 </body>
 </html>
