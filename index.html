@@ -319,13 +319,13 @@ const SUPABASE_KEY = 'sb_publishable_cwX04cSRrEqyAwNbt51MHg_YqmS7Lvm';
       await sbFetch('yobe_hwfr_staff?on_conflict=staff_id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify([payload]) });
       closeModal('staffModal'); loadStaffData();
     }
-    async function deleteStaff(id) { if (!confirm(`Remove ${id} permanently?`)) return; await sbFetch(`yobe_hwfr_staff?staff_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); loadStaffData(); }
-       function downloadCsvTemplate() {
-      const csv = 'staff_id,full_name,gender,lga,agency_or_tier,facility_name,cadre,appointment_type,license_status,years_to_retire\nYB-PSN-00101,Amina Musa,Female,Damaturu,Primary Health Care,Nayinawa PHC,Nurses & Midwives,Permanent,Licensed,18\n';
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'yobe_hwfr_upload_template.csv'; a.click();
-    }
-    function exportFilteredCsv() {
-      const cols = ['staff_id','full_name','gender','lga','agency_or_tier','facility_name','cadre','appointment_type','license_status','years_to_retire'];
+async function deleteStaff(id) { if (!confirm('Remove ' + id + ' permanently?')) return; await sbFetch('yobe_hwfr_staff?staff_id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); loadStaffData(); }
+function downloadCsvTemplate() {
+  const csv = 'staff_id,full_name,gender,lga,agency_or_tier,facility_name,cadre,appointment_type,license_status,years_to_retire\nYB-0001,Amina Musa,Female,Damaturu,Primary Health Care,Damaturu Central PHC,Community Health Workers,Permanent,Licensed,18';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'yobe_hwfr_template.csv'; a.click();
+}
+function exportFilteredCsv() {
+const cols = ['staff_id','full_name','gender','lga','agency_or_tier','facility_name','cadre','appointment_type','license_status','years_to_retire'];
       const lines = [cols.join(',')].concat(filteredStaff.map(r => cols.map(c => '"' + String(r[c] ?? '').split('"').join('""') + '"').join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'yobe_hwfr_export.csv'; a.click();
     }
@@ -356,8 +356,12 @@ async function handleCsvUpload(e) {
   alert('Uploaded ' + batch.length + ' staff record(s) successfully.');
   loadStaffData();
 }
-
+initDropdowns();
 loadStaffData();
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
